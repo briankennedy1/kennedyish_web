@@ -42,6 +42,71 @@ export type Video = {
 
 export const videos: Video[] = [
   {
+    number: 12,
+    slug: "were-surrounded-by-animals-i-need-a-better-network",
+    youtubeId: "Ql30teKiIQs",
+    listed: true,
+    title: "We’re surrounded by animals, I need a better network to watch them | Omada",
+    shortTitle: "We’re surrounded by animals, I need a better network to watch them | Omada",
+    description:
+      "I'm overhauling my network to catch more critters thanks to Omada, the fine sponsor of today's video.",
+    published: "November 17, 2026",
+    publishedDate: "November 17, 2026",
+    image: "/images/video-12/thumb.jpg",
+    products: [
+      {
+        name: "Official Omada Store",
+        url: "https://tplinksystemsinc.pxf.io/rEKAdQkennedyish",
+        source: "Omadanetworks",
+      },
+      {
+        name: "Fusion Pro 2.5G",
+        url: "https://tplinksystemsinc.pxf.io/k4K7dzkennedyish",
+        source: "Omadanetworks",
+      },
+      {
+        name: "Omada T8S4-4T",
+        url: "https://tplinksystemsinc.pxf.io/AgOq6jkennedyish",
+        source: "Omadanetworks",
+      },
+      {
+        name: "Fusion Gateways",
+        url: "https://tplinksystemsinc.pxf.io/B53DL1kennedyish",
+        source: "Omadanetworks",
+      },
+      {
+        name: "Omada Surveillance",
+        url: "https://tplinksystemsinc.pxf.io/0G6kaMkennedyish",
+        source: "Omadanetworks",
+      },
+      {
+        name: "SG2210XMP-M2",
+        url: "https://tplinksystemsinc.pxf.io/AgNYzo",
+        source: "Omadanetworks",
+      },
+      {
+        name: "EAP775-Outdoor Omada 7 Pro Outdoor",
+        url: "https://tplinksystemsinc.pxf.io/enWx9z",
+        source: "Omadanetworks",
+      },
+      {
+        name: "EAP772 Omada 7 Pro",
+        url: "https://tplinksystemsinc.pxf.io/PzDqLe",
+        source: "Omadanetworks",
+      },
+      {
+        name: "Flex Bridge 5",
+        url: "https://tplinksystemsinc.pxf.io/oN9aAO",
+        source: "Omadanetworks",
+      },
+      {
+        name: "Outdoor Bridges",
+        url: "https://tplinksystemsinc.pxf.io/rEdEqykennedyish",
+        source: "Omadanetworks",
+      },
+    ],
+  },
+  {
     number: 11,
     slug: "my-crawlspace-was-awful-i-finally-did-something",
     youtubeId: "sNOJS-1I-tU",
