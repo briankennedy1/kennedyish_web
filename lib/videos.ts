@@ -42,6 +42,31 @@ export type Video = {
 
 export const videos: Video[] = [
   {
+    number: 13,
+    slug: "my-network-closet-failed-so-i-moved-it-to-the",
+    youtubeId: "HQW2Vhcijr4",
+    listed: true,
+    title: "My Network Closet Failed, So I Moved It to the Crawlspace",
+    shortTitle: "My Network Closet Failed, So I Moved It to the Crawlspace",
+    description:
+      "",
+    published: "November 28, 2026",
+    publishedDate: "November 28, 2026",
+    image: "/images/video-13/thumb.jpg",
+    products: [
+      {
+        name: "My mini network rack",
+        url: "https://amzn.to/4tg9Q2I",
+        source: "Amazon",
+      },
+      {
+        name: "Klein Tools Ethernet Crimper",
+        url: "https://shoplowes.me/4Cj6Zui",
+        source: "Lowe's",
+      },
+    ],
+  },
+  {
     number: 12,
     slug: "were-surrounded-by-animals-i-need-a-better-network",
     youtubeId: "Ql30teKiIQs",
