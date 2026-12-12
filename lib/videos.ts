@@ -42,6 +42,20 @@ export type Video = {
 
 export const videos: Video[] = [
   {
+    number: 14,
+    slug: "its-time-to-start-tearing-my-house-apart",
+    youtubeId: "-P7PfUFeaKI",
+    listed: true,
+    title: "It’s time to start tearing my house apart | One Room Renovation #1",
+    shortTitle: "It’s time to start tearing my house apart | One Room Renovation #1",
+    description:
+      "I've been dreaming of this moment for many, many years. Hopefully I can actually get this done.",
+    published: "December 12, 2026",
+    publishedDate: "December 12, 2026",
+    image: "/images/video-14/thumb.jpg",
+    products: [],
+  },
+  {
     number: 13,
     slug: "my-network-closet-failed-so-i-moved-it-to-the",
     youtubeId: "HQW2Vhcijr4",
