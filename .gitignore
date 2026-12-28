@@ -40,3 +40,6 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+
+# Optional unpublished portrait for the local design previews
+/public/preview-local/

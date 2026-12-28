@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { videos } from "../lib/videos.ts";
+
+const listedNumbers = videos
+  .filter(video => video.listed !== false)
+  .sort((a, b) => Date.parse(b.publishedDate) - Date.parse(a.publishedDate))
+  .map(video => video.number);
 
 async function worker() {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -47,9 +53,28 @@ test("server-renders the Brian Kennedy homepage", async () => {
     [...html.matchAll(/class="video-card" href="\/(\d+)\//g)].map(
       ([, number]) => Number(number),
     ),
-    [9, 8, 7, 6, 5, 4, 3, 2, 1],
+    listedNumbers,
   );
   assert.doesNotMatch(html, /codex-preview|Building your site/);
+});
+
+test("each preview links the complete public video library in date order", async () => {
+  const app = await worker();
+  for (const id of [1, 2, 3, 4, 5]) {
+    const response = await app.fetch(
+      new Request(`http://localhost/looks/${id}`, { headers: { accept: "text/html" } }),
+      environment(),
+      executionContext,
+    );
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.deepEqual(
+      [...html.matchAll(/class="episode" href="\/(\d+)\//g)].map(([, n]) => Number(n)),
+      listedNumbers,
+    );
+    assert.match(html, /mailto:kennedyishcontact@gmail\.com/);
+    assert.match(html, /www\.youtube\.com\/@kennedyish/);
+  }
 });
 
 test("server-renders a chronological short video URL with player and products", async () => {
