@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { videos } from "../lib/videos.ts";
+
+const listedNumbers = videos
+  .filter(video => video.listed !== false)
+  .sort((a, b) => Date.parse(b.publishedDate) - Date.parse(a.publishedDate))
+  .map(video => video.number);
 
 async function worker() {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -30,7 +36,7 @@ test("server-renders the Brian Kennedy homepage", async () => {
 
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /<main class="home-page">/);
+  assert.match(html, /<main class="workshop">/);
   assert.match(html, /Brian Kennedy \| home improvement tech/);
   assert.match(html, /Brian <span>Kennedy<\/span>/);
   assert.match(html, /home improvement tech/);
@@ -44,12 +50,42 @@ test("server-renders the Brian Kennedy homepage", async () => {
       html.indexOf("Cleaning up my MESS of a home network"),
   );
   assert.deepEqual(
-    [...html.matchAll(/class="video-card" href="\/(\d+)\//g)].map(
+    [...html.matchAll(/class="episode" href="\/(\d+)\//g)].map(
       ([, number]) => Number(number),
     ),
-    [9, 8, 7, 6, 5, 4, 3, 2, 1],
+    listedNumbers,
   );
-  assert.doesNotMatch(html, /codex-preview|Building your site/);
+  assert.match(html, /mailto:kennedyishcontact@gmail\.com/);
+  assert.match(html, /www\.youtube\.com\/@kennedyish/);
+  assert.match(html, /images\/workshop\.webp/);
+  assert.doesNotMatch(html, /codex-preview|Building your site|\/looks\/|preview-local/);
+});
+
+test("Video pages retain each video's poster, product links and notes", async () => {
+  const app = await worker();
+  for (const video of videos.filter(v => v.listed !== false)) {
+    const response = await app.fetch(
+      new Request(`http://localhost/${video.number}`, { headers: { accept: "text/html" } }),
+      environment(),
+      executionContext,
+    );
+    assert.equal(response.status, 200);
+    const html = (await response.text()).split("</main>")[0];
+    assert.ok(html.includes(`src="${video.image}"`));
+    assert.ok(html.includes(video.publishedDate));
+    if (video.youtubeId) assert.ok(html.includes(`href="https://www.youtube.com/watch?v=${video.youtubeId}"`));
+    assert.ok(html.includes('href="/#videos"'));
+    assert.doesNotMatch(html, /noindex|\/looks\//);
+    const projects = video.projects ?? [];
+    const links = [...projects.flatMap(p => p.products), ...video.products];
+    assert.deepEqual(
+      [...html.matchAll(/href="([^"]+)" target="_blank"/g)].map(([, url]) => url.replaceAll("&amp;", "&")),
+      links.map(p => p.url),
+    );
+    assert.equal(html.includes('href="#products"'), Boolean(links.length));
+    assert.equal(html.includes("Some links may be affiliate links"), Boolean(links.length));
+    assert.equal(html.match(/class="part-note"/g)?.length ?? 0, projects.filter(p => p.note).length);
+  }
 });
 
 test("server-renders a chronological short video URL with player and products", async () => {
@@ -65,7 +101,7 @@ test("server-renders a chronological short video URL with player and products", 
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /Rebuilding my home network for ridiculous internet speeds/);
-  assert.match(html, /youtube-nocookie\.com\/embed\/xtVD7qWAVH0/);
+  assert.match(html, /youtube\.com\/watch\?v=xtVD7qWAVH0/);
   assert.match(html, /UniFi Cloud Gateway Fiber/);
   assert.match(html, /Products used/);
   assert.match(html, /rel="canonical" href="http:\/\/localhost:3000\/2\/"/);
@@ -93,7 +129,7 @@ test("server-renders the listed video project at its direct short URL", async ()
     /I&#x27;m going through the UGLY, the BAD and eventually get to the GOOD way to do this\./,
   );
   assert.match(html, /August 4, 2026/);
-  assert.match(html, /youtube-nocookie\.com\/embed\/Nm3KOjhk91Q/);
+  assert.match(html, /youtube\.com\/watch\?v=Nm3KOjhk91Q/);
   assert.match(html, />BAD</);
   assert.match(html, /you know better, don&#x27;t build this/);
   assert.match(html, /combined-extensioncord-art-v2-1400\.webp/);
@@ -119,7 +155,7 @@ test("server-renders the listed video project at its direct short URL", async ()
   );
   assert.match(
     html,
-    /href="https:\/\/amzn\.to\/4fGFnEZ"[^>]*>[\s\S]*?kleinsidecutters-art-v1-900\.webp[^>]*mini-project-product-image-tilted[\s\S]*?klein sidecutters/,
+    /href="https:\/\/amzn\.to\/4fGFnEZ"[^>]*>[\s\S]*?class="tilted"[^>]*kleinsidecutters-art-v1-900\.webp[\s\S]*?klein sidecutters/,
   );
   assert.match(html, /If it&#x27;s a life or death situation/);
   assert.match(html, /zombie apocalypse, World War III/);
@@ -134,7 +170,7 @@ test("server-renders the listed video project at its direct short URL", async ()
   assert.match(html, /it&#x27;s better than bad/);
   assert.match(
     html,
-    /mini-project-section mini-project-section-blue[\s\S]*?inletbox-lighted-cord-assembly-art-v4-1400\.webp/,
+    /parts-section[\s\S]*?inletbox-lighted-cord-assembly-art-v4-1400\.webp/,
   );
   assert.match(
     html,
@@ -160,7 +196,7 @@ test("server-renders the listed video project at its direct short URL", async ()
   assert.match(html, /quick and easy emergency power, the right way/);
   assert.match(
     html,
-    /mini-project-section mini-project-section-red[\s\S]*?>GOOD</,
+    /parts-section[\s\S]*?>GOOD</,
   );
   assert.match(
     html,
@@ -191,7 +227,7 @@ test("server-renders the listed video project at its direct short URL", async ()
       html.indexOf(">GOOD<") <
       html.indexOf("Some links may be affiliate links"),
   );
-  assert.match(html, /mini-project-affiliate-footer/);
+  assert.match(html, /bench-disclosure/);
   assert.doesNotMatch(html, /Products used/);
 });
 
@@ -218,11 +254,11 @@ test("server-renders video 7 at its direct short URL", async () => {
   );
   assert.match(html, /images\/video-7\/thumb\.jpg/);
   assert.match(html, /rel="canonical" href="http:\/\/localhost:3000\/7\/"/);
-  assert.match(html, /youtube-nocookie\.com\/embed\/ktAx4RC6QMc/);
+  assert.match(html, /youtube\.com\/watch\?v=ktAx4RC6QMc/);
   assert.match(html, />TOOLS</);
   assert.match(
     html,
-    /href="https:\/\/amzn\.to\/4fGFnEZ"[^>]*>[\s\S]*?kleinsidecutters-art-v1-900\.webp[^>]*mini-project-product-image-tilted[\s\S]*?klein sidecutters/,
+    /href="https:\/\/amzn\.to\/4fGFnEZ"[^>]*>[\s\S]*?class="tilted"[^>]*kleinsidecutters-art-v1-900\.webp[\s\S]*?klein sidecutters/,
   );
   assert.match(
     html,
@@ -240,10 +276,10 @@ test("server-renders video 7 at its direct short URL", async () => {
     html,
     /href="https:\/\/amzn\.to\/3SEF1Hp"[^>]*>[\s\S]*?wire-ferrule-kit-art-v1-900\.webp[\s\S]*?wire ferrule kit/,
   );
-  assert.match(html, />PRODUCTS</);
+  assert.match(html, />Products used</);
   assert.match(
     html,
-    /mini-project-section-blue mini-project-section-products/,
+    />TOOLS<[\s\S]*?>Products used</,
   );
   const productCards = [
     ["https://amzn.to/3U61qha", "solar-panels-art-v1-900.webp", "solar panels"],

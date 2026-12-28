@@ -1,169 +1,110 @@
 /* eslint-disable @next/next/no-img-element */
-import type { Video } from "../../lib/videos";
+import type { MiniProject, Product, Video } from "../../lib/videos";
 import { sitePath } from "../../lib/site-path";
-import { SiteHeader } from "./SiteHeader";
+import { House } from "./House";
+import { Player, ProductImage } from "./VideoMedia";
+import "./video.css";
+
+function Header({ hasGear }: { hasGear: boolean }) {
+  return (
+    <header className="bench-header frame">
+      <a className="bench-brand" href={sitePath("/")} aria-label="Brian Kennedy home">
+        <House />
+        <span>Brian <b>Kennedy</b></span>
+      </a>
+      <nav aria-label="Video navigation">
+        <a href={sitePath("/#videos")}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M0 0h7v7H0zm9 0h7v7H9zM0 9h7v7H0zm9 0h7v7H9z" />
+          </svg>
+          Videos
+        </a>
+        {hasGear && (
+          <a href="#products">
+            Products
+            <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M9 1v15M2.5 9.5 9 16l6.5-6.5" />
+            </svg>
+          </a>
+        )}
+      </nav>
+    </header>
+  );
+}
+
+function Gear({ items }: { items: Product[] }) {
+  return (
+    <ul className={items.filter(item => item.image).length === 1 && items.length > 1 ? "parts single-art" : "parts"}>
+      {items.map((item, i) => (
+        <li key={item.url + item.name}>
+          <a href={item.url} target="_blank" rel="sponsored noreferrer">
+            <span className="part-number" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            {item.image && <ProductImage src={sitePath(item.image)} tilt={item.imageTilt} />}
+            <div className="part-info">
+              <h3>{item.name}</h3>
+              {item.description && <p>{item.description}</p>}
+              <span className="part-store">{item.source}</span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Group({ group }: { group: MiniProject }) {
+  return (
+    <section className="parts-section">
+      <div className="tape" aria-hidden="true" />
+      <div className="parts-heading">
+        <div>
+          <h2>{group.label === "PRODUCTS" ? "Products used" : group.label}</h2>
+          {group.subtitle && <p className="part-subtitle">{group.subtitle}</p>}
+          {group.note && <p className="part-note">{group.note}</p>}
+        </div>
+        {group.image && <img src={sitePath(group.image)} alt={group.imageAlt ?? ""} loading="lazy" />}
+      </div>
+      {group.products.length > 0 && <Gear items={group.products} />}
+    </section>
+  );
+}
 
 export function VideoDetail({ video }: { video: Video }) {
+  const [title, ...subtitles] = video.title.split(" | ");
+  const groups: MiniProject[] = [...(video.projects ?? [])];
+  if (video.products.length) groups.push({ label: "PRODUCTS", products: video.products });
+  const hasGear = groups.some(group => group.products.length > 0);
+
   return (
-    <>
-      <SiteHeader />
+    <div className="workshop bench">
+      <Header hasGear={hasGear} />
       <main>
-        <section className="video-detail-hero" aria-label="Video player">
-          <div className="shell video-detail">
-            <div className="player-frame">
-              {video.youtubeId ? (
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?rel=0`}
-                  title={video.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
-              ) : (
-                <img
-                  src={sitePath(video.image)}
-                  alt={`Thumbnail for ${video.title}`}
-                  fetchPriority="high"
-                  decoding="async"
-                />
+        <div className="theater">
+          <Player title={video.title} image={sitePath(video.image)} youtubeId={video.youtubeId} />
+        </div>
+        <div className="frame">
+          <div className="bench-copy">
+            <h1>
+              {title}
+              {subtitles.length > 0 && (
+                <span><span className="sr-only"> | </span>{subtitles.join(" | ")}</span>
               )}
-            </div>
-            <div className="video-detail-copy">
-              <h1>{video.title}</h1>
-              <p className="card-meta">{video.publishedDate}</p>
-              {video.description && (
-                <p className="video-description">{video.description}</p>
-              )}
-            </div>
+            </h1>
+            <time dateTime={new Date(video.publishedDate).toISOString().slice(0, 10)}>{video.publishedDate}</time>
+            {video.description && <p>{video.description}</p>}
           </div>
-        </section>
-
-        {video.projects?.map((project) => (
-          <section
-            className={`mini-project-section mini-project-section-${
-              project.theme ?? "mustard"
-            }${
-              project.label === "PRODUCTS"
-                ? " mini-project-section-products"
-                : ""
-            }`}
-            key={project.label}
-          >
-            <div className="shell">
-              <div
-                className={`mini-project-art${project.image ? "" : " mini-project-art-heading-only"}`}
-              >
-                <div className="mini-project-heading">
-                  <p className="mini-project-label">{project.label}</p>
-                  {project.subtitle && <h2>{project.subtitle}</h2>}
-                </div>
-                {project.image && (
-                  <img
-                    src={sitePath(project.image)}
-                    alt={project.imageAlt ?? ""}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
-              </div>
-
-              {project.products.length > 0 && (
-                <div className="mini-project-product-grid">
-                  {project.products.map((product) => (
-                    <a
-                      className="mini-project-product-card"
-                      href={product.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      key={product.name}
-                    >
-                      <div className="mini-project-product-image">
-                        {product.image && (
-                          <img
-                            src={sitePath(product.image)}
-                            alt=""
-                            className={
-                              product.imageTilt
-                                ? "mini-project-product-image-tilted"
-                                : undefined
-                            }
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        )}
-                        {!product.image && (
-                          <span className="mini-project-product-source">
-                            {product.source}
-                          </span>
-                        )}
-                      </div>
-                      <h3>{product.name}</h3>
-                    </a>
-                  ))}
-                </div>
-              )}
-
-              {project.note && (
-                <p className="mini-project-note">{project.note}</p>
+          {groups.length ? (
+            <div id="products">
+              {groups.map(group => <Group key={group.label} group={group} />)}
+              {hasGear && (
+                <p className="bench-disclosure">
+                  Some links may be affiliate links. If you buy through them, it will support the channel at no extra cost to you.
+                </p>
               )}
             </div>
-          </section>
-        ))}
-
-        {video.projects?.some((project) => project.products.length > 0) && (
-          <div className="mini-project-affiliate-footer">
-            <p className="affiliate-note">
-              Some links may be affiliate links. If you buy through them, it
-              will support the channel at no extra cost to you.
-            </p>
-          </div>
-        )}
-
-        {video.products.length > 0 && (
-          <section className="products-section">
-            <div className="shell">
-              <div className="section-heading products-heading">
-                <div>
-                  <h2>Products used</h2>
-                </div>
-              </div>
-              <div className="product-grid">
-                {video.products.map((product) => (
-                  <a
-                    className="product-card"
-                    href={product.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    key={product.name}
-                  >
-                    <div className="product-thumb">
-                      {product.image ? (
-                        <img
-                          src={sitePath(product.image)}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ) : (
-                        <span>{product.name.slice(0, 2).toUpperCase()}</span>
-                      )}
-                    </div>
-                    <div>
-                      <span className="product-source">{product.source}</span>
-                      <h3>{product.name}</h3>
-                      {product.description && <p>{product.description}</p>}
-                    </div>
-                  </a>
-                ))}
-              </div>
-              <p className="affiliate-note">
-                Some links may be affiliate links. If you buy through them, it
-                will support the channel at no extra cost to you.
-              </p>
-            </div>
-          </section>
-        )}
+          ) : <div className="tape" aria-hidden="true" />}
+        </div>
       </main>
-    </>
+    </div>
   );
 }

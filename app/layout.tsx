@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk } from "next/font/google";
+import { Anton, Hanken_Grotesk } from "next/font/google";
 import { HashScroll } from "./components/HashScroll";
 import { sitePath } from "../lib/site-path";
 import "./globals.css";
+
+const condensed = Anton({
+  variable: "--condensed",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
 
 const hanken = Hanken_Grotesk({
   variable: "--font-hanken",
@@ -47,7 +54,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={hanken.variable}>
+      <body className={`${hanken.variable} ${condensed.variable}`}>
         {children}
         <HashScroll />
       </body>
