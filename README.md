@@ -18,7 +18,8 @@ The local site runs at `http://localhost:3000/`.
 ### Homepage previews
 
 Open `/looks/` to compare the five concepts with the current homepage.
-Each concept uses the public video list and links to the same detail pages.
+Each concept uses the public video list. Workshop cards link to matching
+video previews at `/looks/1/<number>/`. Other looks use the current detail pages.
 The default photo is the existing mountain portrait. For a local-only
 alternate, put a WebP in the ignored `public/preview-local/` folder and run
 `PREVIEW_PORTRAIT=/preview-local/workshop.webp PAGES_BASE_PATH="" npm run build:pages`.

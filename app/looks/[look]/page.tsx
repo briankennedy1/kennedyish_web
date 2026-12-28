@@ -1,14 +1,14 @@
 /* eslint-disable @next/next/no-img-element */
-import { Anton, Newsreader, Archivo_Black } from "next/font/google";
+import { Newsreader, Archivo_Black } from "next/font/google";
 import { notFound } from "next/navigation";
 import { sitePath } from "../../../lib/site-path";
 import { videos } from "../../../lib/videos";
 import { About, LookSwitcher, VideoShelf } from "../controls";
 import { looks } from "../options";
+import { condensed } from "../condensed";
 import { MountainRange, House, Pencil, Stamp } from "../marks";
 import "../looks.css";
 
-const condensed = Anton({ weight: "400", subsets: ["latin"], variable: "--condensed" });
 const editorial = Newsreader({ style: ["normal", "italic"], subsets: ["latin"], variable: "--editorial" });
 const heavy = Archivo_Black({ weight: "400", subsets: ["latin"], variable: "--heavy" });
 
@@ -160,7 +160,7 @@ export default async function LookPage({ params }: { params: Promise<{ look: str
     <>
       <main className={`look ${active.key} ${condensed.variable} ${editorial.variable} ${heavy.variable}`}>
         <Masthead />
-        <VideoShelf library={library} />
+        <VideoShelf library={library} videoPath={active.key === "workshop" ? `/looks/${look}` : ""} />
       </main>
       <LookSwitcher active={active.id} />
     </>

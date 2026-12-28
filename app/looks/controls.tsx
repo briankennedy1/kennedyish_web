@@ -43,7 +43,7 @@ function GridIcon({ list }: { list: boolean }) {
   );
 }
 
-export function VideoShelf({ library }: { library: Entry[] }) {
+export function VideoShelf({ library, videoPath }: { library: Entry[]; videoPath: string }) {
   const [search, setSearch] = useState("");
   const [list, setList] = useState(false);
   const words = search.toLowerCase().trim().split(/\s+/);
@@ -74,7 +74,7 @@ export function VideoShelf({ library }: { library: Entry[] }) {
       </div>
       <div className={list ? "episodes rows" : "episodes tiles"}>
         {entries.map(({ title, number, image, publishedDate }, index) => (
-          <a className="episode" key={number} href={sitePath(`/${number}/`)}>
+          <a className="episode" key={number} href={sitePath(`${videoPath}/${number}/`)}>
             <div className="thumb"><img src={sitePath(image)} alt="" loading={index < 2 ? "eager" : "lazy"} /></div>
             <div className="caption">
               <h3>{title}</h3>

@@ -155,13 +155,13 @@
   letter-spacing: .08em;
 }
 .workshop .house { color: #e6501d; width: 33px; }
-.workshop h1 {
+.workshop .mast h1 {
   font: 400 clamp(86px, 10vw, 152px)/.97 var(--condensed), Impact, sans-serif;
   letter-spacing: -.027em;
   text-transform: uppercase;
   margin: .19em 0 .16em -.02em;
 }
-.workshop h1 span { display: block; color: #e74d18; }
+.workshop .mast h1 span { display: block; color: #e74d18; }
 .workshop .mast-copy { padding: 0 9% 6% 0; }
 .workshop .intro { max-width: 40ch; }
 .workshop .socials { margin-top: 25px; }
@@ -463,7 +463,7 @@
 @media (max-width: 930px) {
   .look { --gutter: 4vw; }
   .workshop .mast { grid-template-columns: 50% 50%; }
-  .workshop h1 { font-size: 10.8vw; }
+  .workshop .mast h1 { font-size: 10.8vw; }
   .workshop .portrait { object-position: 63% center; }
   .sierra .range { height: 32%; }
   .cinema .socials a { padding-inline: 18px; }
@@ -496,12 +496,12 @@
   .workshop .mast-copy { display: contents; }
   .workshop .tag { gap: 8px; }
   .workshop .tag svg { width: 25px; height: 24px; }
-  .workshop h1 { font-size: 13.45vw; line-height: 1; margin: .26em 0 .28em; white-space: nowrap; }
-  .workshop h1 span { display: inline; }
+  .workshop .mast h1 { font-size: 13.45vw; line-height: 1; margin: .26em 0 .28em; white-space: nowrap; }
+  .workshop .mast h1 span { display: inline; }
   .workshop .bench-photo { order: 1; aspect-ratio: 16 / 9; }
   .workshop .intro { order: 2; margin: 19px 0 0; max-width: none; }
   .workshop .socials { order: 3; margin-top: 18px; }
-  .workshop .tape { order: 4; margin-top: 24px; height: 15px; }
+  .workshop .mast .tape { order: 4; margin-top: 24px; height: 15px; }
   .sierra .mast { padding: 38px 0 clamp(100px, 23vw, 132px); }
   .sierra .range { height: 20vw; max-height: 130px; }
   .sierra h1 { font-size: 12.4vw; gap: .16em; margin-block: .43em; }

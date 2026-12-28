@@ -69,11 +69,35 @@ test("each preview links the complete public video library in date order", async
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.deepEqual(
-      [...html.matchAll(/class="episode" href="\/(\d+)\//g)].map(([, n]) => Number(n)),
-      listedNumbers,
+      [...html.matchAll(/class="episode" href="([^"]+)"/g)].map(([, url]) => url),
+      listedNumbers.map(n => id === 1 ? `/looks/1/${n}/` : `/${n}/`),
     );
     assert.match(html, /mailto:kennedyishcontact@gmail\.com/);
     assert.match(html, /www\.youtube\.com\/@kennedyish/);
+  }
+});
+
+test("Workshop previews retain each video's poster, product links and notes", async () => {
+  const app = await worker();
+  for (const video of videos.filter(v => v.listed !== false)) {
+    const response = await app.fetch(
+      new Request(`http://localhost/looks/1/${video.number}`, { headers: { accept: "text/html" } }),
+      environment(),
+      executionContext,
+    );
+    assert.equal(response.status, 200);
+    const html = (await response.text()).split("</main>")[0];
+    assert.ok(html.includes(`src="${video.image}"`));
+    assert.ok(html.includes(video.publishedDate));
+    const projects = video.projects ?? [];
+    const links = [...projects.flatMap(p => p.products), ...video.products];
+    assert.deepEqual(
+      [...html.matchAll(/href="([^"]+)" target="_blank"/g)].map(([, url]) => url.replaceAll("&amp;", "&")),
+      links.map(p => p.url),
+    );
+    assert.equal(html.includes('href="#products"'), Boolean(links.length));
+    assert.equal(html.includes("Some links may be affiliate links"), Boolean(links.length));
+    assert.equal(html.match(/class="part-note"/g)?.length ?? 0, projects.filter(p => p.note).length);
   }
 });
 
