@@ -517,7 +517,7 @@ export const videos: Video[] = [
       "My truck has a TON of battery energy, but how do I get that power into my house? I'm going through the UGLY, the BAD and eventually get to the GOOD way to do this.",
     published: "Today",
     publishedDate: "August 4, 2026",
-    image: "/images/video-6/truck-backup-thumbnail-1920.webp",
+    image: "/images/video-6/thumb.jpg",
     projects: [
       {
         label: "BAD",
